@@ -25,6 +25,7 @@ jobs:
       id: go
     - run: go build -v ./...
     - run: go test -v -race -coverprofile=coverage.txt -covermode=atomic ./...
+    # Pushes and same-repository PRs need public tokenless uploads enabled in Codecov.
     - uses: codecov/codecov-action@v7.1.1
       with:
         files: ./coverage.txt
