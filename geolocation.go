@@ -93,8 +93,9 @@ type WiFiAccessPoint struct {
 	SignalToNoiseRatio float64 `json:"signalToNoiseRatio,omitempty"`
 }
 
-// GeolocationRequest is the request structure for Geolocation API
-// All fields are optional
+// GeolocationRequest holds the parameters for a Geolocation API request
+// made with Client.Geolocate. Every field may be left unset, but an unset
+// ConsiderIP is sent as false, which differs from the API default.
 type GeolocationRequest struct {
 	// HomeMobileCountryCode is the mobile country code (MCC) for the device's home
 	// network.
@@ -107,8 +108,12 @@ type GeolocationRequest struct {
 	RadioType RadioType `json:"radioType,omitempty"`
 	// Carrier is the carrier name
 	Carrier string `json:"carrier,omitempty"`
-	// ConsiderIP Specifies whether to fall back to IP geolocation if wifi and cell
-	// tower signals are not available.
+	// ConsiderIP controls IP fallback when Wi-Fi and cell tower signals are
+	// insufficient. The SDK sends false if this field is unset. Set it to true
+	// to enable fallback.
+	//
+	// The Geolocation API defaults to true when a request omits considerIp.
+	// The Go SDK always sends considerIp, so that API default doesn't apply.
 	ConsiderIP bool `json:"considerIp"`
 	// CellTowers is an array of CellTower objects.
 	CellTowers []CellTower `json:"cellTowers,omitempty"`
