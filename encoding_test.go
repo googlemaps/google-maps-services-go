@@ -71,3 +71,53 @@ func TestDistanceMatrixElement_MarshalJSON(t *testing.T) {
 		t.Errorf("expected equal DistanceMatrixElement, was %+v expected %+v", out, dme)
 	}
 }
+
+func TestDistanceMatrixElement_MarshalJSON_Fare(t *testing.T) {
+	dme := &DistanceMatrixElement{
+		Duration:          1 * time.Second,
+		DurationInTraffic: 2 * time.Second,
+		Fare:              &Fare{Currency: "USD", Value: 1.25, Text: "$1.25"},
+	}
+	b, err := dme.MarshalJSON()
+	if err != nil {
+		t.Errorf("expected ok encode of DistanceMatrixElement, got: %v", err)
+	}
+
+	fields := map[string]json.RawMessage{}
+	if err := json.Unmarshal(b, &fields); err != nil {
+		t.Errorf("expected ok decode of encoded DistanceMatrixElement, got: %v", err)
+	}
+	if _, ok := fields["fare"]; !ok {
+		t.Errorf("expected fare in encoded DistanceMatrixElement, was: %v", string(b))
+	}
+
+	out := &DistanceMatrixElement{}
+	if err := out.UnmarshalJSON(b); err != nil {
+		t.Errorf("expected ok decode of DistanceMatrixElement, got: %v", err)
+	}
+	if !reflect.DeepEqual(dme, out) {
+		t.Errorf("expected equal DistanceMatrixElement, was %+v expected %+v", out, dme)
+	}
+
+	// An element without a fare must not gain a "fare" key when encoded.
+	dme.Fare = nil
+	b, err = dme.MarshalJSON()
+	if err != nil {
+		t.Errorf("expected ok encode of DistanceMatrixElement, got: %v", err)
+	}
+	fields = map[string]json.RawMessage{}
+	if err := json.Unmarshal(b, &fields); err != nil {
+		t.Errorf("expected ok decode of encoded DistanceMatrixElement, got: %v", err)
+	}
+	if _, ok := fields["fare"]; ok {
+		t.Errorf("expected no fare in encoded DistanceMatrixElement, was: %v", string(b))
+	}
+
+	out = &DistanceMatrixElement{}
+	if err := out.UnmarshalJSON(b); err != nil {
+		t.Errorf("expected ok decode of DistanceMatrixElement, got: %v", err)
+	}
+	if !reflect.DeepEqual(dme, out) {
+		t.Errorf("expected equal DistanceMatrixElement, was %+v expected %+v", out, dme)
+	}
+}
