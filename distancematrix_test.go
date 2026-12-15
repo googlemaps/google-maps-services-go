@@ -239,6 +239,94 @@ func TestDistanceMatrixSydPyrToPar(t *testing.T) {
 	}
 }
 
+func TestDistanceMatrixWithFare(t *testing.T) {
+	// Distance Matrix transit response from Sydney to Parramatta and Perth, with
+	// fare information available for only one of the elements.
+	response := `{
+   "destination_addresses" : [ "Parramatta NSW, Australia", "Perth WA, Australia" ],
+   "origin_addresses" : [ "Sydney NSW, Australia" ],
+   "rows" : [
+      {
+         "elements" : [
+            {
+               "distance" : {
+                  "text" : "23.8 km",
+                  "value" : 23846
+               },
+               "duration" : {
+                  "text" : "37 mins",
+                  "value" : 2215
+               },
+               "fare" : {
+                  "currency" : "AUD",
+                  "text" : "$3.50",
+                  "value" : 3.5
+               },
+               "status" : "OK"
+            },
+            {
+               "distance" : {
+                  "text" : "3,935 km",
+                  "value" : 3935036
+               },
+               "duration" : {
+                  "text" : "1 day 20 hours",
+                  "value" : 158420
+               },
+               "status" : "OK"
+            }
+         ]
+      }
+   ],
+   "status" : "OK"
+}`
+
+	server := mockServer(200, response)
+	defer server.Close()
+	c, _ := NewClient(WithAPIKey(apiKey), WithBaseURL(server.URL))
+	r := &DistanceMatrixRequest{
+		Origins:      []string{"Sydney"},
+		Destinations: []string{"Parramatta", "Perth"},
+		Mode:         TravelModeTransit,
+	}
+
+	resp, err := c.DistanceMatrix(context.Background(), r)
+
+	if err != nil {
+		t.Errorf("r.Get returned non nil error, was %+v", err)
+	}
+
+	correctResponse := &DistanceMatrixResponse{
+		OriginAddresses:      []string{"Sydney NSW, Australia"},
+		DestinationAddresses: []string{"Parramatta NSW, Australia", "Perth WA, Australia"},
+		Rows: []DistanceMatrixElementsRow{
+			{
+				Elements: []*DistanceMatrixElement{
+					{
+						Status:   "OK",
+						Duration: 2215000000000,
+						Distance: Distance{HumanReadable: "23.8 km", Meters: 23846},
+						Fare: &Fare{
+							Currency: "AUD",
+							Text:     "$3.50",
+							Value:    3.5,
+						},
+					},
+					{
+						Status:   "OK",
+						Duration: 158420000000000,
+						Distance: Distance{HumanReadable: "3,935 km", Meters: 3935036},
+					},
+				},
+			},
+		},
+	}
+
+	if !reflect.DeepEqual(resp, correctResponse) {
+		t.Errorf("expected %+v, was %+v", correctResponse, resp)
+	}
+}
+
 func TestDistanceMatrixMissingOrigins(t *testing.T) {
 	c, _ := NewClient(WithAPIKey(apiKey))
 	r := &DistanceMatrixRequest{

@@ -181,4 +181,8 @@ type DistanceMatrixElement struct {
 	DurationInTraffic time.Duration `json:"duration_in_traffic"`
 	// Distance is the total distance of this route.
 	Distance Distance `json:"distance"`
+	// Fare contains the total fare (that is, the total ticket costs) for this
+	// origin and destination pair. This property is only returned for transit
+	// requests and only for elements where fare information is available.
+	Fare *Fare `json:"fare,omitempty"`
 }
